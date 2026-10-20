@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskForge - Project Manager Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-white p-6">
+
+<!-- Top Navigation Header -->
+<header class="max-w-7xl mx-auto flex items-center justify-between pb-6 mb-6 border-b border-slate-800">
+    <div class="flex items-center gap-3">
+        <div class="bg-blue-600 p-2.5 rounded-xl shadow-lg shadow-blue-500/20">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+        </div>
+        <div>
+            <h1 class="text-xl font-bold tracking-tight text-white">Project Manager Workspace</h1>
+            <p class="text-xs text-slate-400">GUVI Spec: Task Assignment & Progress Monitoring</p>
+        </div>
+    </div>
+    <a href="/TaskForge/logout" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-lg transition border border-slate-700">
+        Log out
+    </a>
+</header>
+
+<!-- Alert / Toast Banner for Status Messages -->
+<div id="alertBanner" class="max-w-7xl mx-auto mb-6 hidden">
+    <div id="alertBox" class="p-4 rounded-xl border text-sm flex items-center justify-between">
+        <span id="alertMessage"></span>
+        <button onclick="document.getElementById('alertBanner').classList.add('hidden')" class="text-slate-400 hover:text-white">&times;</button>
+    </div>
+</div>
+
+<!-- Main Workspace Layout -->
+<main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Left Column: Task Assignment Form -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl h-fit">
+        <h2 class="text-base font-bold text-blue-400 mb-5 flex items-center gap-2">
+            Task Assignment
+        </h2>
+
+        <form action="/TaskForge/pm/tasks" method="POST" id="assignTaskForm" class="space-y-4">
+            <!-- Task Title -->
+            <div>
+                <label for="title" class="block text-xs font-semibold text-slate-300 mb-1">Task Title</label>
+                <input type="text" id="title" name="title" required placeholder="Enter task description..."
+                       class="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+            </div>
+
+            <!-- Task Type -->
+            <div>
+                <label for="type" class="block text-xs font-semibold text-slate-300 mb-1">Task Type</label>
+                <select id="type" name="type" required
+                        class="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+                    <option value="Feature">✨ Feature</option>
+                    <option value="Bug">🐛 Bug</option>
+                </select>
+            </div>
+
+            <!-- Initial Status -->
+            <div>
+                <label for="status" class="block text-xs font-semibold text-slate-300 mb-1">Initial Status</label>
+                <select id="status" name="status" required
+                        class="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+                    <option value="TODO" selected>TODO</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="DONE">DONE</option>
+                </select>
+            </div>
+
+            <!-- Select Project -->
+            <div>
+                <label for="projectId" class="block text-xs font-semibold text-slate-300 mb-1">Select Project</label>
+                <select id="projectId" name="projectId" required
+                        class="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+                    <option value="1">TaskForge Core Engine</option>
+                </select>
+            </div>
+
+            <!-- Assign Team Member -->
+            <div>
+                <label for="assigneeId" class="block text-xs font-semibold text-slate-300 mb-1">Assign Team Member</label>
+                <select id="assigneeId" name="assigneeId" required
+                        class="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+                    <option value="2">Manish Panwar</option>
+                    <option value="3">Rahul Sharma</option>
+                </select>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn"
+                    class="w-full mt-2 bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 px-4 rounded-xl text-sm transition duration-150 ease-in-out shadow-lg shadow-blue-600/25 active:scale-[0.99]">
+                + Assign Task
+            </button>
+        </form>
+    </section>
+
+    <!-- Right Column: Progress Monitoring & Task Roster -->
+    <section class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="text-base font-bold text-white">Progress Monitoring & Task Roster</h2>
+            <button onclick="loadPMTasks()" class="text-xs text-slate-400 hover:text-blue-400 transition flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                Refresh
+            </button>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                <tr class="bg-slate-800/50 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="p-3 rounded-l-lg">ID</th>
+                    <th class="p-3">Title</th>
+                    <th class="p-3">Type</th>
+                    <th class="p-3">Project</th>
+                    <th class="p-3">Assignee</th>
+                    <th class="p-3 rounded-r-lg">Status</th>
+                </tr>
+                </thead>
+                <tbody id="taskRosterBody" class="divide-y divide-slate-800/50 text-slate-300">
+                <tr>
+                    <td colspan="6" class="p-8 text-center text-slate-500">
+                        Loading task roster data...
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- Frontend Dynamic Data Hydration Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        checkQueryMessage();
+        loadDropdownData();
+        loadPMTasks();
+    });
+
+    // Display status alerts passed via URL query parameter
+    function checkQueryMessage() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const msg = urlParams.get('msg');
+        if (msg) {
+            const banner = document.getElementById('alertBanner');
+            const box = document.getElementById('alertBox');
+            const text = document.getElementById('alertMessage');
+
+            text.textContent = msg;
+            if (msg.toLowerCase().includes('error')) {
+                box.className = "p-4 rounded-xl text-sm flex items-center justify-between bg-red-950/50 border-red-800 text-red-300";
+            } else {
+                box.className = "p-4 rounded-xl text-sm flex items-center justify-between bg-emerald-950/50 border-emerald-800 text-emerald-300";
+            }
+            banner.classList.remove('hidden');
+        }
+    }
+
+    // Fetch Users and Projects to populate options dynamically
+    async function loadDropdownData() {
+        try {
+            // Fetch projects
+            const projRes = await fetch('/TaskForge/admin/api/projects');
+            if (projRes.ok) {
+                const projects = await projRes.json();
+                if (projects && projects.length > 0) {
+                    const projSelect = document.getElementById('projectId');
+                    projSelect.innerHTML = projects.map(p => `<option value="${p.id}">${p.title || p.projectName}</option>`).join('');
+                }
+            }
+        } catch (e) { console.log('Using default project selection options'); }
+
+        try {
+            // Fetch members
+            const userRes = await fetch('/TaskForge/admin/api/users');
+            if (userRes.ok) {
+                const users = await userRes.json();
+                if (users && users.length > 0) {
+                    const userSelect = document.getElementById('assigneeId');
+                    userSelect.innerHTML = users
+                        .filter(u => u.role !== 'ADMIN')
+                        .map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+                }
+            }
+        } catch (e) { console.log('Using default member selection options'); }
+    }
+
+    // Fetch task list and populate roster table
+    async function loadPMTasks() {
+        const tbody = document.getElementById('taskRosterBody');
+        try {
+            const res = await fetch('/TaskForge/pm/tasks');
+            if (!res.ok) throw new Error('Failed to fetch tasks');
+
+            const tasks = await res.json();
+            if (!tasks || tasks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-500">No active tasks assigned yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = tasks.map(t => {
+                const statusBadge = t.status === 'DONE'
+                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                    : t.status === 'IN_PROGRESS'
+                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                    : 'bg-slate-800 text-slate-400 border-slate-700';
+
+                const typeBadge = t.type === 'Feature' || t.taskType === 'FEATURE'
+                    ? 'bg-blue-500/10 text-blue-400 border-blue-500/30'
+                    : 'bg-red-500/10 text-red-400 border-red-500/30';
+
+                return `
+                    <tr class="hover:bg-slate-800/30 transition border-b border-slate-800/50">
+                        <td class="p-3 font-mono text-slate-400">#${t.id}</td>
+                        <td class="p-3 font-medium text-white">${t.title || t.taskTitle}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded-md border text-[10px] font-medium ${typeBadge}">${t.type || t.taskType || 'Feature'}</span></td>
+                        <td class="p-3 text-slate-400">${t.projectName || 'TaskForge Engine'}</td>
+                        <td class="p-3 font-medium text-slate-200">${t.assigneeName || t.assignedTo || 'Unassigned'}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded-md border text-[10px] font-semibold ${statusBadge}">${t.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-500">No active tasks assigned yet.</td></tr>`;
+        }
+    }
+</script>
+</body>
+</html>

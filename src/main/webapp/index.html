@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskForge — Agile Workspace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #0b0f19;
+            --bg-card: #151c2c;
+            --bg-input: #1e293b;
+            --border-color: #334155;
+            --accent-primary: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1100px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-live::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--accent-success);
+        }
+
+        main {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        button.btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        button.btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        button.btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            list-style: none;
+        }
+
+        .task-item {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: border-color 0.2s ease;
+        }
+
+        .task-item:hover {
+            border-color: #475569;
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .task-icon {
+            font-size: 1.3rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-todo { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .status-progress { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .status-done { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-group">
+        <div class="logo-icon">⚡</div>
+        <h1>TaskForge Dashboard</h1>
+    </div>
+    <div class="badge-live">MySQL Connected</div>
+</header>
+
+<main>
+    <!-- Creation Panel -->
+    <section class="card">
+        <h2>Create Task</h2>
+        <form id="taskForm">
+            <div class="form-group">
+                <label for="title">Task Title</label>
+                <input type="text" id="title" required placeholder="e.g. Implement OAuth Login">
+            </div>
+
+            <div class="form-group">
+                <label for="type">Polymorphic Type</label>
+                <select id="type">
+                    <option value="BUG">🐞 Bug Task</option>
+                    <option value="FEATURE">✨ Feature Task</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Initial Status</label>
+                <select id="status">
+                    <option value="TODO">TODO</option>
+                    <option value="IN_PROGRESS">IN PROGRESS</option>
+                    <option value="DONE">DONE</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit">+ Add Task to Board</button>
+        </form>
+    </section>
+
+    <!-- Board Panel -->
+    <section class="card">
+        <h2>Active Tasks</h2>
+        <ul id="taskList" class="task-list">
+            <li class="empty-state">Loading tasks from backend...</li>
+        </ul>
+    </section>
+</main>
+
+<script>
+    const API_URL = 'tasks';
+
+    async function fetchTasks() {
+        try {
+            const response = await fetch(API_URL);
+            const tasks = await response.json();
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+
+            if (!tasks || tasks.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 2.5rem; margin-bottom: 8px;">📋</div>
+                        <strong>No tasks in database</strong>
+                        <p>Create your first task using the panel on the left.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = 'task-item';
+
+                // Detect icon based on object structure or type
+                const icon = task.type === 'BUG' || (task.title && task.title.toLowerCase().includes('bug')) ? '🐞' : '✨';
+
+                let statusClass = 'status-todo';
+                if (task.status === 'IN_PROGRESS') statusClass = 'status-progress';
+                if (task.status === 'DONE') statusClass = 'status-done';
+
+                li.innerHTML = `
+                    <div class="task-info">
+                        <span class="task-icon">${icon}</span>
+                        <div>
+                            <div class="task-title">${task.title}</div>
+                        </div>
+                    </div>
+                    <div class="task-meta">
+                        <span class="status-tag ${statusClass}">${task.status.replace('_', ' ')}</span>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        } catch (err) {
+            console.error("Error fetching tasks:", err);
+            document.getElementById('taskList').innerHTML = `
+                <div class="empty-state" style="color: #ef4444;">
+                    <strong>Backend Connection Lost</strong>
+                    <p>Check Tomcat server logs in IntelliJ.</p>
+                </div>
+            `;
+        }
+    }
+
+    document.getElementById('taskForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const params = new URLSearchParams({
+            title: document.getElementById('title').value,
+            type: document.getElementById('type').value,
+            status: document.getElementById('status').value,
+            assigneeId: 1
+        });
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: params
+            });
+
+            if (response.ok) {
+                document.getElementById('title').value = '';
+                fetchTasks(); // Refresh board live
+            } else {
+                alert('Failed to insert task. Check server logs.');
+            }
+        } catch (err) {
+            console.error("Error posting task:", err);
+        }
+    });
+
+    // Initial fetch on page load
+    fetchTasks();
+</script>
+</body>
+</html>
